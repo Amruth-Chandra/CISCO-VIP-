@@ -1,0 +1,73 @@
+[user_description]
+Wireless PC successfully connects to the Wi-Fi and receives a valid IP via DHCP but cannot reach the internal wired server at 192.168.20.100. Ping to the wireless gateway succeeds. An ACL on the router blocks traffic from the wireless subnet to the server subnet.
+
+[ping_results]
+Wireless PC> ping 192.168.1.1
+Pinging 192.168.1.1 with 32 bytes of data:
+Reply from 192.168.1.1: bytes=32 time=2ms TTL=255
+Success rate 100% (wireless gateway reachable)
+
+Wireless PC> ping 192.168.20.100
+Pinging 192.168.20.100 with 32 bytes of data:
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Ping statistics: Lost=4 (100% loss)
+
+[ipconfig]
+Wireless PC IP Configuration:
+  IPv4 Address      : 192.168.1.10
+  Subnet Mask       : 255.255.255.0
+  Default Gateway   : 192.168.1.1
+  DNS Servers       : 192.168.20.50
+
+[show_ip_interface_brief]
+Router# show ip interface brief
+Interface              IP-Address      OK? Method Status   Protocol
+GigabitEthernet0/0    192.168.1.1     YES manual up       up
+GigabitEthernet0/1    192.168.20.1    YES manual up       up
+
+[show_running_config]
+interface GigabitEthernet0/0
+ ip address 192.168.1.1 255.255.255.0
+ ip access-group WIRELESS_RESTRICT in
+ no shutdown
+
+interface GigabitEthernet0/1
+ ip address 192.168.20.1 255.255.255.0
+ no shutdown
+
+ip access-list extended WIRELESS_RESTRICT
+ deny ip 192.168.1.0 0.0.0.255 192.168.20.0 0.0.0.255
+ permit ip any any
+! Line 10 blocks all wireless-to-server-subnet traffic
+! This is a guest isolation issue - wireless guests should not reach internal servers
+
+[show_vlan_brief]
+N/A - Router topology
+
+[show_interfaces_trunk]
+N/A
+
+[show_ip_route]
+C    192.168.1.0/24  is directly connected, GigabitEthernet0/0
+C    192.168.20.0/24 is directly connected, GigabitEthernet0/1
+
+[show_access_lists]
+Router# show access-lists
+Extended IP access list WIRELESS_RESTRICT
+    10 deny ip 192.168.1.0 0.0.0.255 192.168.20.0 0.0.0.255 (16 matches)
+    20 permit ip any any (5 matches)
+! 16 matches on deny - wireless traffic blocked from reaching 192.168.20.0/24
+
+[show_ip_nat_translations]
+! No NAT
+
+[other_cli_output]
+Wireless PC> tracert 192.168.20.100
+Tracing route to 192.168.20.100:
+  1  192.168.1.1  2ms  2ms  2ms
+  2  *  *  *  Request timed out.
+! Traffic reaches router (hop 1) but is dropped there by the ACL
+! Fix: Remove or modify WIRELESS_RESTRICT ACL to allow wireless-to-server traffic

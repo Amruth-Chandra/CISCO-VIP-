@@ -1,0 +1,8 @@
+case_id,decision,ai_diagnosis,human_correction
+1,Edited,Subnet Mask Mismatch,PC1 has the wrong IP address and should use an address in 192.168.1.0/24.
+3,Rejected,Missing Route on Router,PC1 has the wrong default gateway and should use 192.168.1.1.
+5,Edited,Wrong Access VLAN,VLAN 10 is missing and must be created.
+13,Rejected,DHCP Pool Missing,The DHCP pool exists but uses the wrong network 192.168.20.0/24.
+23,Edited,NAT Configuration Missing,An inbound ACL blocks traffic from 192.168.10.0/24.
+7,Accepted,VLAN Trunk Not Configured,
+10,Rejected,None,Router subinterface G0/0.20 for VLAN 20 is missing.

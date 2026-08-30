@@ -1,0 +1,58 @@
+[user_description]
+Wireless PC cannot connect to the Wi-Fi network. The wireless router is broadcasting SSID 'OfficeNet_5G' with WPA2-PSK security, but the PC is configured to connect to 'OfficeNet' with WEP security — SSID and security mode both mismatch.
+
+[ping_results]
+Wireless PC: Cannot associate with the wireless network.
+Network adapter shows: "Unable to connect to OfficeNet"
+Status: Disconnected (authentication failure)
+
+[ipconfig]
+Wireless PC IP Configuration:
+  IPv4 Address      : 169.254.100.50  (APIPA - no DHCP received)
+  Subnet Mask       : 255.255.0.0
+  Default Gateway   : (none)
+! APIPA address confirms wireless client never connected to get a DHCP lease
+
+[show_ip_interface_brief]
+Wireless Router# show ip interface brief
+Interface              IP-Address      OK? Method Status   Protocol
+Wireless0              192.168.1.1     YES manual up       up
+GigabitEthernet0       203.0.113.2     YES DHCP   up       up
+
+[show_running_config]
+Wireless Router Configuration:
+  SSID             : OfficeNet_5G
+  Security Mode    : WPA2-PSK
+  Pre-Shared Key   : SecurePass123!
+  Band             : 5GHz
+  Channel          : 36
+
+Wireless PC Configuration:
+  SSID             : OfficeNet         (WRONG - should be OfficeNet_5G)
+  Security Mode    : WEP               (WRONG - should be WPA2-PSK)
+  Key              : oldkey123         (WRONG - should be SecurePass123!)
+
+[show_vlan_brief]
+N/A
+
+[show_interfaces_trunk]
+N/A
+
+[show_ip_route]
+Wireless Router# show ip route
+C    192.168.1.0/24  is directly connected, Wireless0
+C    203.0.113.0/24  is directly connected, GigabitEthernet0
+
+[show_access_lists]
+! No ACLs
+
+[show_ip_nat_translations]
+! No NAT relevant
+
+[other_cli_output]
+Wireless Router# show wireless clients
+! No associated clients
+! Fix: Update PC wireless profile to:
+!  SSID: OfficeNet_5G
+!  Security: WPA2-PSK
+!  Password: SecurePass123!

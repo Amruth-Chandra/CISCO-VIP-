@@ -1,0 +1,55 @@
+[user_description]
+All devices connected to GigabitEthernet0/0 of Router1 cannot reach the network. The interface was administratively shut down.
+
+[ping_results]
+PC1> ping 192.168.10.1
+Pinging 192.168.10.1 with 32 bytes of data:
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Ping statistics: Sent=4, Received=0, Lost=4 (100% loss)
+
+[ipconfig]
+PC1 IP Configuration:
+  IPv4 Address      : 192.168.10.10
+  Subnet Mask       : 255.255.255.0
+  Default Gateway   : 192.168.10.1
+
+[show_ip_interface_brief]
+Router1# show ip interface brief
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0    192.168.10.1    YES manual administratively down down
+GigabitEthernet0/1    10.0.0.1        YES manual up                   up
+
+[show_running_config]
+Router1# show running-config interface GigabitEthernet0/0
+interface GigabitEthernet0/0
+ ip address 192.168.10.1 255.255.255.0
+ shutdown
+!
+
+[show_vlan_brief]
+N/A
+
+[show_interfaces_trunk]
+N/A
+
+[show_ip_route]
+Router1# show ip route
+Codes: C - connected, S - static
+! GigabitEthernet0/0 network not in routing table (interface is down)
+C    10.0.0.0/30 is directly connected, GigabitEthernet0/1
+
+[show_access_lists]
+! No access lists configured
+
+[show_ip_nat_translations]
+! No NAT configured
+
+[other_cli_output]
+Router1# show interfaces GigabitEthernet0/0
+GigabitEthernet0/0 is administratively down, line protocol is down
+  Hardware is CN Gigabit Ethernet, address is aabb.cc00.0100
+  Internet address is 192.168.10.1/24
+  MTU 1500 bytes, BW 1000000 Kbit/sec

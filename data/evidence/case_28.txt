@@ -1,0 +1,64 @@
+[user_description]
+NAT is configured with inside/outside interfaces correct but the ACL used by NAT matches 192.168.20.0/24 instead of the actual LAN subnet 192.168.10.0/24, so no translations are created for PC1.
+
+[ping_results]
+PC1> ping 203.0.113.10
+Pinging 203.0.113.10 with 32 bytes of data:
+Request timed out.
+Request timed out.
+Ping statistics: Lost=4 (100% loss)
+
+[ipconfig]
+PC1 IP Configuration:
+  IPv4 Address      : 192.168.10.10
+  Subnet Mask       : 255.255.255.0
+  Default Gateway   : 192.168.10.1
+
+[show_ip_interface_brief]
+Router1# show ip interface brief
+Interface              IP-Address      OK? Method Status   Protocol
+GigabitEthernet0/0    192.168.10.1    YES manual up       up
+GigabitEthernet0/1    203.0.113.1     YES manual up       up
+
+[show_running_config]
+interface GigabitEthernet0/0
+ ip address 192.168.10.1 255.255.255.0
+ ip nat inside
+ no shutdown
+
+interface GigabitEthernet0/1
+ ip address 203.0.113.1 255.255.255.0
+ ip nat outside
+ no shutdown
+
+ip access-list standard NAT_ACL
+ permit 192.168.20.0 0.0.0.255
+! WRONG: ACL permits 192.168.20.0/24 but LAN is 192.168.10.0/24
+
+ip nat inside source list NAT_ACL interface GigabitEthernet0/1 overload
+
+[show_vlan_brief]
+N/A
+
+[show_interfaces_trunk]
+N/A
+
+[show_ip_route]
+C    192.168.10.0/24 is directly connected, GigabitEthernet0/0
+C    203.0.113.0/24  is directly connected, GigabitEthernet0/1
+
+[show_access_lists]
+Router1# show access-lists
+Standard IP access list NAT_ACL
+    10 permit 192.168.20.0 0.0.0.255 (0 matches)
+! Zero matches - no traffic from PC1 (192.168.10.x) matches this ACL
+
+[show_ip_nat_translations]
+Router1# show ip nat translations
+! No translations - ACL does not match actual private LAN subnet
+
+[other_cli_output]
+! Fix: Correct the NAT ACL to match the actual LAN:
+!  ip access-list standard NAT_ACL
+!   no permit 192.168.20.0 0.0.0.255
+!   permit 192.168.10.0 0.0.0.255

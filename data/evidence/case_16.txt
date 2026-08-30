@@ -1,0 +1,60 @@
+[user_description]
+PC1 on 192.168.10.0/24 (Router1) cannot communicate with PC2 on 192.168.20.0/24 (Router2). The two routers are connected via 10.0.0.0/30. A static route to the remote LAN is missing on Router1.
+
+[ping_results]
+PC1> ping 192.168.20.10
+Pinging 192.168.20.10 with 32 bytes of data:
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Ping statistics: Sent=4, Received=0, Lost=4 (100% loss)
+
+[ipconfig]
+PC1 IP Configuration:
+  IPv4 Address      : 192.168.10.10
+  Subnet Mask       : 255.255.255.0
+  Default Gateway   : 192.168.10.1
+
+[show_ip_interface_brief]
+Router1# show ip interface brief
+Interface              IP-Address      OK? Method Status   Protocol
+GigabitEthernet0/0    192.168.10.1    YES manual up       up
+GigabitEthernet0/1    10.0.0.1        YES manual up       up
+
+[show_running_config]
+Router1# show running-config | section ip route
+! No static routes configured
+
+[show_vlan_brief]
+N/A - Router topology
+
+[show_interfaces_trunk]
+N/A
+
+[show_ip_route]
+Router1# show ip route
+Codes: C - connected, S - static
+C    192.168.10.0/24 is directly connected, GigabitEthernet0/0
+C    10.0.0.0/30     is directly connected, GigabitEthernet0/1
+! No route to 192.168.20.0/24
+
+[show_access_lists]
+Router1# show access-lists
+! No access lists configured
+
+[show_ip_nat_translations]
+Router1# show ip nat translations
+! No NAT configured
+
+[other_cli_output]
+Router1# ping 10.0.0.2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.0.0.2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5)
+Router1# ping 192.168.20.10
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 192.168.20.10, timeout is 2 seconds:
+.....
+Success rate is 0 percent (0/5)

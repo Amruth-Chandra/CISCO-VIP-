@@ -1,0 +1,61 @@
+[user_description]
+An ACL (PERMIT_WEB) is configured to allow only HTTP traffic from the LAN to the server. However, the ACL is applied on GigabitEthernet0/1 outbound instead of GigabitEthernet0/0 inbound, so it filters the wrong direction and traffic is actually blocked by the implicit deny.
+
+[ping_results]
+PC1> ping 192.168.20.10
+Pinging 192.168.20.10 with 32 bytes of data:
+Request timed out.
+Request timed out.
+Ping statistics: Lost=4 (100% loss)
+
+[ipconfig]
+PC1 IP Configuration:
+  IPv4 Address      : 192.168.10.10
+  Subnet Mask       : 255.255.255.0
+  Default Gateway   : 192.168.10.1
+
+[show_ip_interface_brief]
+Router1# show ip interface brief
+Interface              IP-Address      OK? Method Status   Protocol
+GigabitEthernet0/0    192.168.10.1    YES manual up       up
+GigabitEthernet0/1    192.168.20.1    YES manual up       up
+
+[show_running_config]
+interface GigabitEthernet0/0
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+! NOTE: No ACL applied here - should be 'ip access-group PERMIT_WEB in'
+
+interface GigabitEthernet0/1
+ ip address 192.168.20.1 255.255.255.0
+ ip access-group PERMIT_WEB out
+ no shutdown
+! ACL is on wrong interface/direction
+
+ip access-list extended PERMIT_WEB
+ permit tcp 192.168.10.0 0.0.0.255 host 192.168.20.10 eq 80
+ deny ip any any
+
+[show_vlan_brief]
+N/A
+
+[show_interfaces_trunk]
+N/A
+
+[show_ip_route]
+C    192.168.10.0/24 is directly connected, GigabitEthernet0/0
+C    192.168.20.0/24 is directly connected, GigabitEthernet0/1
+
+[show_access_lists]
+Router1# show access-lists
+Extended IP access list PERMIT_WEB
+    10 permit tcp 192.168.10.0 0.0.0.255 host 192.168.20.10 eq 80 (0 matches)
+    20 deny ip any any (0 matches)
+
+[show_ip_nat_translations]
+! No NAT
+
+[other_cli_output]
+! ACL on G0/1 outbound filters server-to-client return traffic, not client-to-server
+! The correct placement is: G0/0 inbound (filters LAN traffic entering router)
+! Fix: Remove ACL from G0/1, apply 'ip access-group PERMIT_WEB in' on G0/0

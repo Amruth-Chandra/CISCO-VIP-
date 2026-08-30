@@ -1,0 +1,53 @@
+[user_description]
+PC1 can ping servers by IP address but cannot resolve hostnames. DNS configuration points to 8.8.4.4 instead of the correct internal DNS server at 192.168.10.50.
+
+[ping_results]
+PC1> ping 192.168.10.50
+Pinging 192.168.10.50 with 32 bytes of data:
+Reply from 192.168.10.50: bytes=32 time<1ms TTL=128
+Reply from 192.168.10.50: bytes=32 time<1ms TTL=128
+Ping statistics: Sent=4, Received=4, Lost=0 (0% loss)
+
+PC1> ping internal-server.local
+Ping request could not find host internal-server.local. Please check the name and try again.
+
+[ipconfig]
+PC1 IP Configuration:
+  IPv4 Address      : 192.168.10.10
+  Subnet Mask       : 255.255.255.0
+  Default Gateway   : 192.168.10.1
+  DNS Servers       : 8.8.4.4
+  ! Correct DNS should be: 192.168.10.50
+
+[show_ip_interface_brief]
+Router1# show ip interface brief
+Interface              IP-Address      OK? Method Status   Protocol
+GigabitEthernet0/0    192.168.10.1    YES manual up       up
+
+[show_running_config]
+! PC is configured via static. DNS entry is wrong on PC1.
+
+[show_vlan_brief]
+N/A
+
+[show_interfaces_trunk]
+N/A
+
+[show_ip_route]
+Router1# show ip route
+C    192.168.10.0/24 is directly connected, GigabitEthernet0/0
+
+[show_access_lists]
+! No ACLs blocking DNS traffic
+
+[show_ip_nat_translations]
+! No NAT configured
+
+[other_cli_output]
+PC1> nslookup internal-server.local
+Server: 8.8.4.4
+Address: 8.8.4.4
+
+*** 8.8.4.4 can't find internal-server.local: Non-existent domain
+! External DNS server 8.8.4.4 does not know about internal .local domains
+! Should use internal DNS server 192.168.10.50

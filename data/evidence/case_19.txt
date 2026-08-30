@@ -1,0 +1,55 @@
+[user_description]
+The router interface is configured with an IP address from the wrong network. The LAN uses 192.168.10.0/24 but the router interface was configured with 192.168.20.1/24, so routing does not match the actual LAN.
+
+[ping_results]
+PC1> ping 192.168.10.1
+Pinging 192.168.10.1 with 32 bytes of data:
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Ping statistics: Sent=4, Received=0, Lost=4 (100% loss)
+
+[ipconfig]
+PC1 IP Configuration:
+  IPv4 Address      : 192.168.10.10
+  Subnet Mask       : 255.255.255.0
+  Default Gateway   : 192.168.10.1
+
+[show_ip_interface_brief]
+Router1# show ip interface brief
+Interface              IP-Address      OK? Method Status   Protocol
+GigabitEthernet0/0    192.168.20.1    YES manual up       up
+! Should be 192.168.10.1 - wrong network configured
+
+[show_running_config]
+Router1# show running-config interface GigabitEthernet0/0
+interface GigabitEthernet0/0
+ ip address 192.168.20.1 255.255.255.0
+ no shutdown
+!
+! Correct: ip address 192.168.10.1 255.255.255.0
+
+[show_vlan_brief]
+N/A
+
+[show_interfaces_trunk]
+N/A
+
+[show_ip_route]
+Router1# show ip route
+Codes: C - connected, S - static
+C    192.168.20.0/24 is directly connected, GigabitEthernet0/0
+! Expected: 192.168.10.0/24 — mismatch with actual LAN
+
+[show_access_lists]
+! No access lists configured
+
+[show_ip_nat_translations]
+! No NAT configured
+
+[other_cli_output]
+Router1# show arp
+Protocol  Address          Age (min)  Hardware Addr   Type   Interface
+Internet  192.168.20.1            -   aabb.cc00.0100  ARPA   GigabitEthernet0/0
+! ARP table shows router at 192.168.20.1 but LAN clients are at 192.168.10.x

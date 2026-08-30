@@ -1,0 +1,59 @@
+[user_description]
+PC1 has correct network settings but cannot resolve any hostnames. The configured DNS server (192.168.10.50) is unreachable due to a routing/connectivity problem.
+
+[ping_results]
+PC1> ping 192.168.10.1
+Pinging 192.168.10.1 with 32 bytes of data:
+Reply from 192.168.10.1: bytes=32 time<1ms TTL=255
+Success rate 100% (gateway reachable)
+
+PC1> ping 192.168.10.50
+Pinging 192.168.10.50 with 32 bytes of data:
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Ping statistics: Lost=4 (100% loss)
+
+[ipconfig]
+PC1 IP Configuration:
+  IPv4 Address      : 192.168.10.10
+  Subnet Mask       : 255.255.255.0
+  Default Gateway   : 192.168.10.1
+  DNS Servers       : 192.168.10.50
+
+[show_ip_interface_brief]
+Router1# show ip interface brief
+Interface              IP-Address      OK? Method Status   Protocol
+GigabitEthernet0/0    192.168.10.1    YES manual up       up
+GigabitEthernet0/1    192.168.10.49   YES manual administratively down down
+! DNS server is behind G0/1 which is administratively down
+
+[show_running_config]
+interface GigabitEthernet0/1
+ ip address 192.168.10.49 255.255.255.0
+ shutdown
+
+[show_vlan_brief]
+N/A
+
+[show_interfaces_trunk]
+N/A
+
+[show_ip_route]
+C    192.168.10.0/24 is directly connected, GigabitEthernet0/0
+
+[show_access_lists]
+! No access lists
+
+[show_ip_nat_translations]
+! No NAT
+
+[other_cli_output]
+PC1> nslookup google.com
+DNS request timed out.
+    timeout was 2 seconds.
+DNS request timed out.
+    timeout was 2 seconds.
+*** Request to 192.168.10.50 timed-out
+! DNS server at 192.168.10.50 is completely unreachable

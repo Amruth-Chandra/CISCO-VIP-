@@ -1,0 +1,834 @@
+[
+  {
+    "case_id": "1",
+    "title": "Wrong IP Address",
+    "expected_fault": "PC1 has an incorrect IP address and is in a different network from PC2.",
+    "rule_checker_findings": [
+      {
+        "rule": "ip_address_mismatch",
+        "severity": "High",
+        "evidence": "An endpoint address is in the wrong network.",
+        "suggestion": "Assign an unused address from the expected subnet."
+      }
+    ],
+    "diagnosis": {
+      "root_cause": "PC1 is configured with an IP address (192.168.2.10) that is not in the same subnet as PC2 (192.168.1.20/24).",
+      "confidence": "high",
+      "osi_layer": "Layer 3",
+      "evidence": [
+        "PC1 IP Address: 192.168.2.10",
+        "PC1 Subnet Mask: 255.255.255.0",
+        "PC2 uses 192.168.1.20/24",
+        "Rule-checker identified 'ip_address_mismatch'"
+      ],
+      "next_command": "ipconfig",
+      "fix_steps": [
+        "Change PC1's IP address to an unused address in the 192.168.1.0/24 subnet (e.g., 192.168.1.10)."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "2",
+    "title": "Wrong Subnet Mask",
+    "expected_fault": "PC1 has an incorrect subnet mask. The correct subnet mask is 255.255.255.0.",
+    "rule_checker_findings": [
+      {
+        "rule": "subnet_mask_mismatch",
+        "severity": "High",
+        "evidence": "The evidence identifies a subnet-mask mismatch.",
+        "suggestion": "Set the endpoint mask to the subnet mask used by the LAN."
+      }
+    ],
+    "diagnosis": {
+      "root_cause": "PC1 is configured with an incorrect subnet mask (255.255.0.0) for its 192.168.1.0/24 network, causing it to believe PC2 is on the local subnet and preventing proper routing via the default gateway.",
+      "confidence": "high",
+      "osi_layer": "Layer 3",
+      "evidence": [
+        "PC1 ipconfig shows Subnet Mask: 255.255.0.0",
+        "Topology note states PC1 is in the 192.168.1.0/24 network",
+        "Deterministic rule-checker identified a subnet_mask_mismatch"
+      ],
+      "next_command": "ipconfig /all",
+      "fix_steps": [
+        "Change PC1's subnet mask to 255.255.255.0 to match the 192.168.1.0/24 network."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "3",
+    "title": "Wrong Default Gateway",
+    "expected_fault": "PC1 has an incorrect default gateway. It should use 192.168.1.1 instead of 192.168.2.1.",
+    "rule_checker_findings": [
+      {
+        "rule": "gateway_mismatch",
+        "severity": "High",
+        "evidence": "The default gateway is not in the endpoint's local subnet.",
+        "suggestion": "Set the gateway to the router interface address for the local subnet."
+      }
+    ],
+    "diagnosis": {
+      "root_cause": "PC1's default gateway (192.168.2.1) is not in its local subnet (192.168.1.0/24).",
+      "confidence": "high",
+      "osi_layer": "Layer 3",
+      "evidence": [
+        "PC1 IP Address: 192.168.1.10",
+        "PC1 Subnet Mask: 255.255.255.0",
+        "PC1 Default Gateway: 192.168.2.1",
+        "Router G0/0 interface is 192.168.1.1"
+      ],
+      "next_command": "show ip interface brief",
+      "fix_steps": [
+        "Change PC1's default gateway to 192.168.1.1"
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "4",
+    "title": "Interface Shutdown",
+    "expected_fault": "GigabitEthernet0/1 is administratively down.",
+    "rule_checker_findings": [
+      {
+        "rule": "interface_shutdown",
+        "severity": "High",
+        "evidence": "Interface state is administratively down.",
+        "suggestion": "Inspect the interface configuration and run no shutdown when it is intended to be active."
+      }
+    ],
+    "diagnosis": {
+      "root_cause": "Router interface GigabitEthernet0/1 is administratively down, preventing connectivity to the 192.168.2.0/24 network.",
+      "confidence": "high",
+      "osi_layer": "Layer 1/2",
+      "evidence": [
+        "show ip interface brief indicates GigabitEthernet0/1 is administratively down.",
+        "Topology note confirms G0/1 connects to PC2's network and is intentionally shut down."
+      ],
+      "next_command": "show ip interface brief",
+      "fix_steps": [
+        "Enter interface configuration mode for GigabitEthernet0/1 and issue the 'no shutdown' command to enable the interface."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "5",
+    "title": "Missing VLAN",
+    "expected_fault": "VLAN 10 is missing from the switch configuration.",
+    "rule_checker_findings": [
+      {
+        "rule": "missing_vlan",
+        "severity": "High",
+        "evidence": "VLAN 10 is absent from the switch configuration.",
+        "suggestion": "Create VLAN 10 and verify the access-port assignment."
+      }
+    ],
+    "diagnosis": {
+      "root_cause": "VLAN 10 is missing from the switch configuration, causing the access port assigned to VLAN 10 to be non-functional.",
+      "confidence": "high",
+      "osi_layer": "Layer 2",
+      "evidence": [
+        "VLAN 10 is absent from the switch configuration.",
+        "Interface FastEthernet0/1 is configured for access VLAN 10."
+      ],
+      "next_command": "show vlan brief",
+      "fix_steps": [
+        "Create VLAN 10 on the switch.",
+        "Verify that FastEthernet0/1 is correctly assigned to access VLAN 10."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "6",
+    "title": "Wrong Access VLAN",
+    "expected_fault": "FastEthernet0/1 is assigned to the wrong access VLAN. It should be assigned to VLAN 10.",
+    "rule_checker_findings": [
+      {
+        "rule": "access_vlan_mismatch",
+        "severity": "Medium",
+        "evidence": "The access port is assigned to a VLAN other than the expected VLAN.",
+        "suggestion": "Set the access port to the required VLAN and verify with show vlan brief."
+      }
+    ],
+    "diagnosis": {
+      "root_cause": "PC1's switch port (Fa0/1) is assigned to VLAN 20 instead of the expected VLAN 10.",
+      "confidence": "high",
+      "osi_layer": "Layer 2",
+      "evidence": [
+        "show running-config interface fastEthernet 0/1 displays 'switchport access vlan 20'.",
+        "Topology note states PC1 should belong to VLAN 10.",
+        "Rule-checker identified 'access_vlan_mismatch'."
+      ],
+      "next_command": "show vlan brief",
+      "fix_steps": [
+        "Enter interface configuration mode for FastEthernet0/1.",
+        "Set the access VLAN to 10 using 'switchport access vlan 10'.",
+        "Verify the change with 'show vlan brief'."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "7",
+    "title": "Trunk Configuration Problem",
+    "expected_fault": "The Switch1-to-Switch2 link is not configured as a trunk. It should use switchport mode trunk.",
+    "rule_checker_findings": [
+      {
+        "rule": "trunk_not_configured",
+        "severity": "High",
+        "evidence": "The inter-switch link is not operating as a trunk.",
+        "suggestion": "Configure both link ends with switchport mode trunk."
+      }
+    ],
+    "diagnosis": {
+      "root_cause": "The inter-switch link is configured as an access port instead of a trunk, preventing VLAN 10 traffic from passing between switches.",
+      "confidence": "high",
+      "osi_layer": "Layer 2",
+      "evidence": [
+        "Switch1 show interfaces trunk does not list Fa0/24 as an active trunk.",
+        "Switch1 show interfaces fastEthernet 0/24 switchport shows Administrative Mode: static access."
+      ],
+      "next_command": "show interfaces trunk",
+      "fix_steps": [
+        "Configure the inter-switch link on both switches with 'switchport mode trunk'."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "8",
+    "title": "VLAN Allowed List Mismatch",
+    "expected_fault": "The allowed VLAN configuration is mismatched between the two trunk interfaces. VLAN 10 must be allowed on both sides.",
+    "rule_checker_findings": [
+      {
+        "rule": "trunk_vlan_not_allowed",
+        "severity": "High",
+        "evidence": "A required VLAN is not allowed on the trunk.",
+        "suggestion": "Allow the required VLAN on both sides of the trunk."
+      }
+    ],
+    "diagnosis": {
+      "root_cause": "VLAN 10 is not allowed on the trunk interface Fa0/24 of Switch2, preventing traffic from PC1 to PC2.",
+      "confidence": "high",
+      "osi_layer": "Layer 2",
+      "evidence": [
+        "Switch1 show interfaces trunk indicates VLAN 10 is allowed on Fa0/24.",
+        "Switch2 show interfaces trunk indicates VLAN 20 is allowed on Fa0/24 and VLAN 10 is not allowed."
+      ],
+      "next_command": "show interfaces trunk",
+      "fix_steps": [
+        "Configure Switch2 to allow VLAN 10 on interface Fa0/24."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "9",
+    "title": "Missing Inter-VLAN Subinterface",
+    "expected_fault": "The router is missing the G0/0.20 subinterface required for VLAN 20.",
+    "rule_checker_findings": [
+      {
+        "rule": "missing_router_subinterface",
+        "severity": "High",
+        "evidence": "A router-on-a-stick subinterface is missing.",
+        "suggestion": "Create the subinterface with the correct dot1Q VLAN and gateway address."
+      }
+    ],
+    "diagnosis": {
+      "root_cause": "Router subinterface G0/0.20 is missing, preventing inter-VLAN routing for VLAN 20.",
+      "confidence": "high",
+      "osi_layer": "Layer 3",
+      "evidence": [
+        "show ip interface brief indicates GigabitEthernet0/0.20 is missing.",
+        "show running-config confirms G0/0.20 configuration is absent.",
+        "Topology note states G0/0.20 is intentionally removed."
+      ],
+      "next_command": "show ip interface brief",
+      "fix_steps": [
+        "Create subinterface G0/0.20 on the router with IP address 192.168.20.1/24 and encapsulation dot1Q 20."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "11",
+    "title": "Wrong VLAN Encapsulation",
+    "expected_fault": "G0/0.20 has the wrong 802.1Q VLAN ID. It should use encapsulation dot1Q 20.",
+    "rule_checker_findings": [
+      {
+        "rule": "dot1q_vlan_mismatch",
+        "severity": "High",
+        "evidence": "G0/0.20 uses dot1Q VLAN 30 instead of VLAN 20.",
+        "suggestion": "Set encapsulation dot1Q 20 on G0/0.20."
+      }
+    ],
+    "diagnosis": {
+      "root_cause": "Router subinterface G0/0.20 is encapsulated for VLAN 30 instead of VLAN 20, preventing inter-VLAN routing for VLAN 20.",
+      "confidence": "high",
+      "osi_layer": "Layer 2/3",
+      "evidence": [
+        "show running-config displays 'interface GigabitEthernet0/0.20 encapsulation dot1Q 30'.",
+        "Topology note indicates G0/0.20 should handle VLAN 20.",
+        "Deterministic rule-checker identified 'dot1q_vlan_mismatch' with high severity."
+      ],
+      "next_command": "show interfaces GigabitEthernet0/0.20",
+      "fix_steps": [
+        "Configure interface GigabitEthernet0/0.20 with 'encapsulation dot1Q 20'."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "10",
+    "title": "Missing Subinterface",
+    "expected_fault": "The router is missing the G0/0.20 subinterface required for VLAN 20.",
+    "rule_checker_findings": [
+      {
+        "rule": "missing_router_subinterface",
+        "severity": "High",
+        "evidence": "A router-on-a-stick subinterface is missing.",
+        "suggestion": "Create the subinterface with the correct dot1Q VLAN and gateway address."
+      }
+    ],
+    "diagnosis": {
+      "root_cause": "The router subinterface G0/0.20 required for VLAN 20 communication is missing from the configuration.",
+      "confidence": "high",
+      "osi_layer": "Layer 3",
+      "evidence": [
+        "show ip interface brief indicates G0/0.20 is missing.",
+        "show running-config confirms G0/0.20 configuration is absent.",
+        "Topology note states G0/0.20 subinterface is intentionally removed."
+      ],
+      "next_command": "show ip interface brief",
+      "fix_steps": [
+        "Create subinterface G0/0.20 on the router.",
+        "Configure IP address 192.168.20.1 with appropriate subnet mask.",
+        "Apply encapsulation dot1Q 20."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "12",
+    "title": "DHCP Pool Missing",
+    "expected_fault": "The DHCP pool for the 192.168.10.0/24 network is missing.",
+    "rule_checker_findings": [
+      {
+        "rule": "dhcp_pool_missing_or_unavailable",
+        "severity": "High",
+        "evidence": "The client has an APIPA address or the DHCP pool is absent.",
+        "suggestion": "Check show ip dhcp pool and verify the pool network and default-router."
+      }
+    ],
+    "diagnosis": {
+      "root_cause": "The DHCP pool for the 192.168.10.0/24 network is missing from the router configuration, preventing PC1 from obtaining an IP address.",
+      "confidence": "high",
+      "osi_layer": "Layer 3",
+      "evidence": [
+        "PC1 does not receive a 192.168.10.x DHCP address and may receive a 169.254.x.x address.",
+        "Router show running-config | section dhcp: No DHCP pool for LAN1 exists.",
+        "Router show ip dhcp pool: Expected DHCP pool is missing."
+      ],
+      "next_command": "show ip dhcp pool",
+      "fix_steps": [
+        "Configure the missing DHCP pool for the 192.168.10.0/24 network on the router, including the network, default-router, and DNS servers if applicable."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "13",
+    "title": "Wrong DHCP Network",
+    "expected_fault": "The DHCP pool is configured for the wrong network. It should use 192.168.10.0/24.",
+    "rule_checker_findings": [
+      {
+        "rule": "dhcp_network_mismatch",
+        "severity": "High",
+        "evidence": "The DHCP pool network does not match the router's LAN interface.",
+        "suggestion": "Set the DHCP network and default-router to the connected LAN subnet."
+      }
+    ],
+    "diagnosis": {
+      "root_cause": "DHCP pool is configured for the wrong subnet (192.168.20.0/24) instead of the connected LAN subnet (192.168.10.0/24).",
+      "confidence": "high",
+      "osi_layer": "Layer 3",
+      "evidence": [
+        "Router interface GigabitEthernet0/0 is 192.168.10.1/24.",
+        "DHCP pool LAN1 is configured with network 192.168.20.0 255.255.255.0.",
+        "PC1 is failing to obtain a valid IP address (169.254.x.x)."
+      ],
+      "next_command": "show ip dhcp pool",
+      "fix_steps": [
+        "Update the DHCP pool network to 192.168.10.0 255.255.255.0.",
+        "Update the default-router in the DHCP pool to 192.168.10.1."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "14",
+    "title": "Wrong DHCP Gateway",
+    "expected_fault": "The DHCP pool provides the wrong default gateway. It should provide 192.168.10.1.",
+    "rule_checker_findings": [
+      {
+        "rule": "dhcp_gateway_mismatch",
+        "severity": "High",
+        "evidence": "The DHCP pool advertises a gateway that differs from the router LAN interface.",
+        "suggestion": "Set default-router to the LAN interface address."
+      }
+    ],
+    "diagnosis": {
+      "root_cause": "The DHCP pool is configured with an incorrect default-router (192.168.10.254) that does not match the actual router interface address (192.168.10.1).",
+      "confidence": "high",
+      "osi_layer": "Layer 3",
+      "evidence": [
+        "PC1 ipconfig shows Default Gateway: 192.168.10.254",
+        "Router show ip interface brief shows GigabitEthernet0/0 is 192.168.10.1",
+        "Router show running-config | section dhcp shows default-router 192.168.10.254"
+      ],
+      "next_command": "show ip dhcp pool LAN1",
+      "fix_steps": [
+        "Enter global configuration mode",
+        "Enter DHCP pool configuration mode for LAN1",
+        "Change the default-router to 192.168.10.1",
+        "Exit configuration mode",
+        "Release and renew the IP address on PC1 to obtain the correct gateway"
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "15",
+    "title": "DHCP Addresses Exhausted",
+    "expected_fault": "The DHCP address pool is exhausted because all available addresses have been leased or excluded.",
+    "rule_checker_findings": [
+      {
+        "rule": "dhcp_address_pool_exhausted",
+        "severity": "Medium",
+        "evidence": "The DHCP pool has no available leases.",
+        "suggestion": "Review excluded addresses and active bindings, then expand the usable pool."
+      }
+    ],
+    "diagnosis": {
+      "root_cause": "DHCP address pool exhaustion due to excessive address exclusions, leaving no available leases for new clients.",
+      "confidence": "high",
+      "osi_layer": "Layer 3",
+      "evidence": [
+        "Router show ip dhcp pool indicates the pool has no available addresses.",
+        "Router show ip dhcp binding shows 192.168.10.254 is already leased.",
+        "PC2 fails to obtain an IP address or receives a 169.254.x.x address."
+      ],
+      "next_command": "show ip dhcp pool",
+      "fix_steps": [
+        "Review the DHCP pool configuration to identify excluded addresses.",
+        "Remove unnecessary exclusions or expand the pool range to provide sufficient usable addresses."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "16",
+    "title": "Missing Route",
+    "expected_fault": "Router1 is missing a route to the 192.168.20.0/24 destination network.",
+    "rule_checker_findings": [
+      {
+        "rule": "missing_route",
+        "severity": "High",
+        "evidence": "The routing table has no route to the required remote network.",
+        "suggestion": "Add the correct static or dynamic route, then verify with show ip route."
+      }
+    ],
+    "diagnosis": {
+      "root_cause": "Router1 lacks a route to the remote network 192.168.20.0/24.",
+      "confidence": "high",
+      "osi_layer": "Layer 3",
+      "evidence": [
+        "Router1 show ip route indicates no route for 192.168.20.0/24.",
+        "PC1 ping to 192.168.20.10 times out."
+      ],
+      "next_command": "show ip route",
+      "fix_steps": [
+        "Add a static route on Router1 for 192.168.20.0/24 pointing to the correct next-hop IP address on the transit network."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "17",
+    "title": "Wrong Static Route",
+    "expected_fault": "The static route contains an incorrect destination network, subnet mask, or next-hop address.",
+    "rule_checker_findings": [
+      {
+        "rule": "static_route_mismatch",
+        "severity": "High",
+        "evidence": "The static route destination or next hop is incorrect.",
+        "suggestion": "Verify the destination network, mask, and next-hop address with show ip route."
+      }
+    ],
+    "diagnosis": {
+      "root_cause": "Static route on Router1 has an incorrect destination network or next-hop address.",
+      "confidence": "high",
+      "osi_layer": "Layer 3",
+      "evidence": [
+        "Rule-checker identified 'static_route_mismatch' with high severity.",
+        "show ip route indicates the static route points to an incorrect destination or next hop.",
+        "PC1 ping to 192.168.20.10 times out."
+      ],
+      "next_command": "show ip route static",
+      "fix_steps": [
+        "Verify the correct next-hop IP address for the 192.168.20.0/24 network on Router1.",
+        "Update the static route to use the correct next-hop address."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "18",
+    "title": "Router Interface Down",
+    "expected_fault": "The router interface connected to the LAN is administratively down.",
+    "rule_checker_findings": [
+      {
+        "rule": "interface_shutdown",
+        "severity": "High",
+        "evidence": "Interface state is administratively down.",
+        "suggestion": "Inspect the interface configuration and run no shutdown when it is intended to be active."
+      }
+    ],
+    "diagnosis": {
+      "root_cause": "The router interface connected to the LAN is administratively down.",
+      "confidence": "high",
+      "osi_layer": "Layer 1/2",
+      "evidence": [
+        "show ip interface brief indicates the affected interface is administratively down/down.",
+        "Deterministic rule-checker identified 'interface_shutdown' with evidence that the interface state is administratively down."
+      ],
+      "next_command": "show running-config interface <interface_name>",
+      "fix_steps": [
+        "Enter global configuration mode.",
+        "Enter interface configuration mode for the affected interface.",
+        "Issue the 'no shutdown' command to enable the interface.",
+        "Verify the interface status with 'show ip interface brief'."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "19",
+    "title": "Wrong Network Address",
+    "expected_fault": "The configured network address does not match the actual LAN network.",
+    "rule_checker_findings": [],
+    "diagnosis": {
+      "root_cause": "Router interface IP address is configured on a different network than the connected LAN.",
+      "confidence": "high",
+      "osi_layer": "Layer 3",
+      "evidence": [
+        "show ip interface brief indicates the router interface uses an IP from the wrong network.",
+        "show ip route shows the connected network does not match the expected LAN network."
+      ],
+      "next_command": "show ip interface brief",
+      "fix_steps": [
+        "Configure the router interface with an IP address within the correct LAN subnet."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "20",
+    "title": "Wrong DNS Server",
+    "expected_fault": "The PC or DHCP configuration specifies the wrong DNS server address.",
+    "rule_checker_findings": [],
+    "diagnosis": {
+      "root_cause": "The PC is configured with an incorrect DNS server address, preventing domain name resolution while IP-based connectivity remains functional.",
+      "confidence": "high",
+      "osi_layer": "Layer 7",
+      "evidence": [
+        "PC ipconfig shows a valid IP and gateway but an incorrect DNS server.",
+        "Ping to server IP is successful.",
+        "Ping to hostname fails to resolve."
+      ],
+      "next_command": "ipconfig /all",
+      "fix_steps": [
+        "Update the PC's DNS server configuration to point to the correct DNS server IP address."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "21",
+    "title": "Missing DNS Record",
+    "expected_fault": "The required DNS A record for the internal server hostname is missing.",
+    "rule_checker_findings": [],
+    "diagnosis": {
+      "root_cause": "The required hostname-to-IP record is missing from the DNS server configuration.",
+      "confidence": "high",
+      "osi_layer": "Layer 7",
+      "evidence": [
+        "PC ping to DNS server IP is successful.",
+        "PC ping to internal server IP is successful.",
+        "PC ping to internal-server hostname fails name resolution."
+      ],
+      "next_command": "nslookup internal-server",
+      "fix_steps": [
+        "Add the missing A record for the internal server hostname on the DNS server."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "22",
+    "title": "DNS Server Unreachable",
+    "expected_fault": "The configured DNS server is unreachable because of a network connectivity or routing problem.",
+    "rule_checker_findings": [],
+    "diagnosis": {
+      "root_cause": "Network connectivity to the DNS server is broken, likely due to a routing issue or intermediate device failure, as the PC has correct local configuration but cannot ping the DNS server.",
+      "confidence": "low",
+      "osi_layer": "Layer 3",
+      "evidence": [
+        "PC ipconfig shows correct IP, subnet mask, gateway, and DNS server.",
+        "Ping to the DNS server times out.",
+        "Hostname resolution fails."
+      ],
+      "next_command": "tracert <DNS_Server_IP>",
+      "fix_steps": [
+        "Verify routing paths between the PC's subnet and the DNS server's subnet."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "23",
+    "title": "ACL Blocks Traffic",
+    "expected_fault": "An ACL deny rule is blocking traffic that should be permitted.",
+    "rule_checker_findings": [],
+    "diagnosis": {
+      "root_cause": "An Access Control List (ACL) on the router contains a deny rule that matches the required traffic flow, blocking it.",
+      "confidence": "high",
+      "osi_layer": "Layer 3",
+      "evidence": [
+        "show access-lists output indicates the ACL contains a deny rule matching the required traffic.",
+        "PC ping/server access fails, confirming the traffic is being blocked."
+      ],
+      "next_command": "show access-lists",
+      "fix_steps": [
+        "Identify the specific deny statement in the ACL that matches the legitimate traffic.",
+        "Modify the ACL to permit the required traffic or adjust the deny statement to be more specific, ensuring it does not block valid flows."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "24",
+    "title": "ACL on Wrong Interface",
+    "expected_fault": "The ACL is applied to the wrong interface or direction.",
+    "rule_checker_findings": [
+      {
+        "rule": "acl_applied_to_wrong_interface",
+        "severity": "High",
+        "evidence": "The ACL is applied on the wrong interface or in the wrong direction.",
+        "suggestion": "Apply the ACL to the intended traffic path and direction."
+      }
+    ],
+    "diagnosis": {
+      "root_cause": "The ACL is applied to the wrong interface or direction, preventing it from filtering the intended traffic.",
+      "confidence": "high",
+      "osi_layer": "Layer 3",
+      "evidence": [
+        "show access-lists confirms the ACL rules are correct.",
+        "show running-config indicates the ACL is applied to the wrong router interface or direction."
+      ],
+      "next_command": "show running-config | include ip access-group",
+      "fix_steps": [
+        "Remove the ACL from the incorrect interface/direction.",
+        "Apply the ACL to the correct interface and direction (inbound/outbound) where the intended traffic flows."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "25",
+    "title": "Wrong ACL Order",
+    "expected_fault": "The ACL rule order is incorrect. A deny rule is matched before the intended permit rule.",
+    "rule_checker_findings": [
+      {
+        "rule": "acl_rule_order",
+        "severity": "High",
+        "evidence": "A deny ACE is matched before the required permit ACE.",
+        "suggestion": "Place the specific permit ACE before the broader deny ACE."
+      }
+    ],
+    "diagnosis": {
+      "root_cause": "ACL rule order causes a deny ACE to match traffic before the intended permit ACE.",
+      "confidence": "high",
+      "osi_layer": "Layer 3",
+      "evidence": [
+        "show access-lists indicates a deny rule appears before the required permit rule.",
+        "Deterministic rule-checker confirms a deny ACE is matched before the required permit ACE."
+      ],
+      "next_command": "show access-lists",
+      "fix_steps": [
+        "Reorder the ACL entries so that the specific permit ACE is placed before the broader deny ACE."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "26",
+    "title": "NAT Missing",
+    "expected_fault": "NAT configuration is missing from the router.",
+    "rule_checker_findings": [
+      {
+        "rule": "nat_not_configured",
+        "severity": "High",
+        "evidence": "The case identifies NAT as absent for private-to-external traffic.",
+        "suggestion": "Configure NAT inside, NAT outside, and a matching translation rule."
+      }
+    ],
+    "diagnosis": {
+      "root_cause": "NAT is not configured on the router, preventing private LAN hosts from accessing the external network.",
+      "confidence": "high",
+      "osi_layer": "Layer 3",
+      "evidence": [
+        "show running-config indicates no NAT configuration.",
+        "show ip nat translations shows no translations.",
+        "Private PC access to external server fails."
+      ],
+      "next_command": "show ip nat statistics",
+      "fix_steps": [
+        "Configure NAT inside on the LAN interface, NAT outside on the WAN interface, and define a NAT overload or static translation rule."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "27",
+    "title": "NAT Inside/Outside Mistake",
+    "expected_fault": "The router interfaces have incorrect NAT inside/outside configuration.",
+    "rule_checker_findings": [
+      {
+        "rule": "nat_inside_outside_mismatch",
+        "severity": "High",
+        "evidence": "NAT inside/outside roles are reversed.",
+        "suggestion": "Set ip nat inside on the LAN interface and ip nat outside on the external interface."
+      }
+    ],
+    "diagnosis": {
+      "root_cause": "NAT inside and outside roles are assigned to the wrong interfaces.",
+      "confidence": "high",
+      "osi_layer": "Layer 3",
+      "evidence": [
+        "show running-config indicates NAT inside/outside roles are reversed or assigned to the wrong interfaces.",
+        "show ip nat translations shows no expected translations.",
+        "Deterministic rule-checker identified 'nat_inside_outside_mismatch' with high severity."
+      ],
+      "next_command": "show ip nat interface",
+      "fix_steps": [
+        "Enter interface configuration mode for the LAN interface and apply 'ip nat inside'.",
+        "Enter interface configuration mode for the external interface and apply 'ip nat outside'."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "28",
+    "title": "NAT ACL Mismatch",
+    "expected_fault": "The NAT ACL does not permit the actual private LAN addresses.",
+    "rule_checker_findings": [
+      {
+        "rule": "nat_acl_mismatch",
+        "severity": "High",
+        "evidence": "The NAT ACL does not match the private LAN.",
+        "suggestion": "Update the ACL to permit the actual inside subnet."
+      }
+    ],
+    "diagnosis": {
+      "root_cause": "The NAT ACL does not match the actual private LAN subnet, preventing NAT translations for private hosts.",
+      "confidence": "high",
+      "osi_layer": "Layer 3",
+      "evidence": [
+        "show access-lists indicates the NAT ACL matches the wrong network.",
+        "show ip nat translations shows no translation for the actual private client.",
+        "Private PC access to the external network fails."
+      ],
+      "next_command": "show access-lists",
+      "fix_steps": [
+        "Update the NAT ACL to permit the actual inside subnet."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "29",
+    "title": "Wireless Configuration Problem",
+    "expected_fault": "Wireless configuration is incorrect, such as a wrong SSID, security mode, or password.",
+    "rule_checker_findings": [],
+    "diagnosis": {
+      "root_cause": "Wireless client cannot connect due to mismatched SSID, security mode, or password between the client and the access point.",
+      "confidence": "medium",
+      "osi_layer": "Layer 2",
+      "evidence": [
+        "Topology note states the wireless router or access point is configured with an incorrect SSID, security mode, or wireless password.",
+        "Show outputs indicate wireless device configuration settings do not match the client."
+      ],
+      "next_command": "show wireless client all",
+      "fix_steps": [
+        "Verify and align the SSID, security mode (e.g., WPA2/WPA3), and pre-shared key on both the access point and the wireless client."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  },
+  {
+    "case_id": "30",
+    "title": "Wireless ? Internal Server Problem",
+    "expected_fault": "The wireless client can reach its local network but cannot reach the internal server because of an internal routing, gateway, VLAN, or access configuration problem.",
+    "rule_checker_findings": [],
+    "diagnosis": {
+      "root_cause": "Routing or ACL configuration on the router prevents traffic from the wireless subnet to the internal server subnet.",
+      "confidence": "low",
+      "osi_layer": "Layer 3",
+      "evidence": [
+        "Wireless client has a valid IP and gateway.",
+        "Ping to wireless gateway is successful.",
+        "Ping to internal server fails.",
+        "Case notes indicate the router routing/ACL configuration contains the fault."
+      ],
+      "next_command": "show ip route",
+      "fix_steps": [
+        "Verify the router has a valid route to the internal server subnet.",
+        "Check for any ACLs on the router interfaces blocking traffic between the wireless and server subnets."
+      ],
+      "human_review_required": true
+    },
+    "human_review_status": "Pending"
+  }
+]

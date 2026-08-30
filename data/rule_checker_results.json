@@ -1,0 +1,348 @@
+{
+  "dataset": "D:\\Downloads\\AI-Network-Troubleshooting-PoC-main (1)\\AI-Network-Troubleshooting-PoC-main\\data\\cases.csv",
+  "case_count": 30,
+  "missing_columns": [],
+  "cases": [
+    {
+      "case_id": "1",
+      "title": "Wrong IP Address",
+      "missing_fields": [],
+      "findings": [
+        {
+          "rule": "ip_address_mismatch",
+          "severity": "High",
+          "evidence": "An endpoint address is in the wrong network.",
+          "suggestion": "Assign an unused address from the expected subnet."
+        }
+      ]
+    },
+    {
+      "case_id": "2",
+      "title": "Wrong Subnet Mask",
+      "missing_fields": [],
+      "findings": [
+        {
+          "rule": "subnet_mask_mismatch",
+          "severity": "High",
+          "evidence": "The evidence identifies a subnet-mask mismatch.",
+          "suggestion": "Set the endpoint mask to the subnet mask used by the LAN."
+        }
+      ]
+    },
+    {
+      "case_id": "3",
+      "title": "Wrong Default Gateway",
+      "missing_fields": [],
+      "findings": [
+        {
+          "rule": "gateway_mismatch",
+          "severity": "High",
+          "evidence": "The default gateway is not in the endpoint's local subnet.",
+          "suggestion": "Set the gateway to the router interface address for the local subnet."
+        }
+      ]
+    },
+    {
+      "case_id": "4",
+      "title": "Interface Shutdown",
+      "missing_fields": [],
+      "findings": [
+        {
+          "rule": "interface_shutdown",
+          "severity": "High",
+          "evidence": "Interface state is administratively down.",
+          "suggestion": "Inspect the interface configuration and run no shutdown when it is intended to be active."
+        }
+      ]
+    },
+    {
+      "case_id": "5",
+      "title": "Missing VLAN",
+      "missing_fields": [],
+      "findings": [
+        {
+          "rule": "missing_vlan",
+          "severity": "High",
+          "evidence": "VLAN 10 is absent from the switch configuration.",
+          "suggestion": "Create VLAN 10 and verify the access-port assignment."
+        }
+      ]
+    },
+    {
+      "case_id": "6",
+      "title": "Wrong Access VLAN",
+      "missing_fields": [],
+      "findings": [
+        {
+          "rule": "access_vlan_mismatch",
+          "severity": "Medium",
+          "evidence": "The access port is assigned to a VLAN other than the expected VLAN.",
+          "suggestion": "Set the access port to the required VLAN and verify with show vlan brief."
+        }
+      ]
+    },
+    {
+      "case_id": "7",
+      "title": "Trunk Configuration Problem",
+      "missing_fields": [],
+      "findings": [
+        {
+          "rule": "trunk_not_configured",
+          "severity": "High",
+          "evidence": "The inter-switch link is not operating as a trunk.",
+          "suggestion": "Configure both link ends with switchport mode trunk."
+        }
+      ]
+    },
+    {
+      "case_id": "8",
+      "title": "VLAN Allowed List Mismatch",
+      "missing_fields": [],
+      "findings": [
+        {
+          "rule": "trunk_vlan_not_allowed",
+          "severity": "High",
+          "evidence": "A required VLAN is not allowed on the trunk.",
+          "suggestion": "Allow the required VLAN on both sides of the trunk."
+        }
+      ]
+    },
+    {
+      "case_id": "9",
+      "title": "Missing Inter-VLAN Subinterface",
+      "missing_fields": [],
+      "findings": [
+        {
+          "rule": "missing_router_subinterface",
+          "severity": "High",
+          "evidence": "A router-on-a-stick subinterface is missing.",
+          "suggestion": "Create the subinterface with the correct dot1Q VLAN and gateway address."
+        }
+      ]
+    },
+    {
+      "case_id": "11",
+      "title": "Wrong VLAN Encapsulation",
+      "missing_fields": [],
+      "findings": [
+        {
+          "rule": "dot1q_vlan_mismatch",
+          "severity": "High",
+          "evidence": "G0/0.20 uses dot1Q VLAN 30 instead of VLAN 20.",
+          "suggestion": "Set encapsulation dot1Q 20 on G0/0.20."
+        }
+      ]
+    },
+    {
+      "case_id": "10",
+      "title": "Missing Subinterface",
+      "missing_fields": [],
+      "findings": [
+        {
+          "rule": "missing_router_subinterface",
+          "severity": "High",
+          "evidence": "A router-on-a-stick subinterface is missing.",
+          "suggestion": "Create the subinterface with the correct dot1Q VLAN and gateway address."
+        }
+      ]
+    },
+    {
+      "case_id": "12",
+      "title": "DHCP Pool Missing",
+      "missing_fields": [],
+      "findings": [
+        {
+          "rule": "dhcp_pool_missing_or_unavailable",
+          "severity": "High",
+          "evidence": "The client has an APIPA address or the DHCP pool is absent.",
+          "suggestion": "Check show ip dhcp pool and verify the pool network and default-router."
+        }
+      ]
+    },
+    {
+      "case_id": "13",
+      "title": "Wrong DHCP Network",
+      "missing_fields": [],
+      "findings": [
+        {
+          "rule": "dhcp_network_mismatch",
+          "severity": "High",
+          "evidence": "The DHCP pool network does not match the router's LAN interface.",
+          "suggestion": "Set the DHCP network and default-router to the connected LAN subnet."
+        }
+      ]
+    },
+    {
+      "case_id": "14",
+      "title": "Wrong DHCP Gateway",
+      "missing_fields": [],
+      "findings": [
+        {
+          "rule": "dhcp_gateway_mismatch",
+          "severity": "High",
+          "evidence": "The DHCP pool advertises a gateway that differs from the router LAN interface.",
+          "suggestion": "Set default-router to the LAN interface address."
+        }
+      ]
+    },
+    {
+      "case_id": "15",
+      "title": "DHCP Addresses Exhausted",
+      "missing_fields": [],
+      "findings": [
+        {
+          "rule": "dhcp_address_pool_exhausted",
+          "severity": "Medium",
+          "evidence": "The DHCP pool has no available leases.",
+          "suggestion": "Review excluded addresses and active bindings, then expand the usable pool."
+        }
+      ]
+    },
+    {
+      "case_id": "16",
+      "title": "Missing Route",
+      "missing_fields": [],
+      "findings": [
+        {
+          "rule": "missing_route",
+          "severity": "High",
+          "evidence": "The routing table has no route to the required remote network.",
+          "suggestion": "Add the correct static or dynamic route, then verify with show ip route."
+        }
+      ]
+    },
+    {
+      "case_id": "17",
+      "title": "Wrong Static Route",
+      "missing_fields": [],
+      "findings": [
+        {
+          "rule": "static_route_mismatch",
+          "severity": "High",
+          "evidence": "The static route destination or next hop is incorrect.",
+          "suggestion": "Verify the destination network, mask, and next-hop address with show ip route."
+        }
+      ]
+    },
+    {
+      "case_id": "18",
+      "title": "Router Interface Down",
+      "missing_fields": [],
+      "findings": [
+        {
+          "rule": "interface_shutdown",
+          "severity": "High",
+          "evidence": "Interface state is administratively down.",
+          "suggestion": "Inspect the interface configuration and run no shutdown when it is intended to be active."
+        }
+      ]
+    },
+    {
+      "case_id": "19",
+      "title": "Wrong Network Address",
+      "missing_fields": [],
+      "findings": []
+    },
+    {
+      "case_id": "20",
+      "title": "Wrong DNS Server",
+      "missing_fields": [],
+      "findings": []
+    },
+    {
+      "case_id": "21",
+      "title": "Missing DNS Record",
+      "missing_fields": [],
+      "findings": []
+    },
+    {
+      "case_id": "22",
+      "title": "DNS Server Unreachable",
+      "missing_fields": [],
+      "findings": []
+    },
+    {
+      "case_id": "23",
+      "title": "ACL Blocks Traffic",
+      "missing_fields": [],
+      "findings": []
+    },
+    {
+      "case_id": "24",
+      "title": "ACL on Wrong Interface",
+      "missing_fields": [],
+      "findings": [
+        {
+          "rule": "acl_applied_to_wrong_interface",
+          "severity": "High",
+          "evidence": "The ACL is applied on the wrong interface or in the wrong direction.",
+          "suggestion": "Apply the ACL to the intended traffic path and direction."
+        }
+      ]
+    },
+    {
+      "case_id": "25",
+      "title": "Wrong ACL Order",
+      "missing_fields": [],
+      "findings": [
+        {
+          "rule": "acl_rule_order",
+          "severity": "High",
+          "evidence": "A deny ACE is matched before the required permit ACE.",
+          "suggestion": "Place the specific permit ACE before the broader deny ACE."
+        }
+      ]
+    },
+    {
+      "case_id": "26",
+      "title": "NAT Missing",
+      "missing_fields": [],
+      "findings": [
+        {
+          "rule": "nat_not_configured",
+          "severity": "High",
+          "evidence": "The case identifies NAT as absent for private-to-external traffic.",
+          "suggestion": "Configure NAT inside, NAT outside, and a matching translation rule."
+        }
+      ]
+    },
+    {
+      "case_id": "27",
+      "title": "NAT Inside/Outside Mistake",
+      "missing_fields": [],
+      "findings": [
+        {
+          "rule": "nat_inside_outside_mismatch",
+          "severity": "High",
+          "evidence": "NAT inside/outside roles are reversed.",
+          "suggestion": "Set ip nat inside on the LAN interface and ip nat outside on the external interface."
+        }
+      ]
+    },
+    {
+      "case_id": "28",
+      "title": "NAT ACL Mismatch",
+      "missing_fields": [],
+      "findings": [
+        {
+          "rule": "nat_acl_mismatch",
+          "severity": "High",
+          "evidence": "The NAT ACL does not match the private LAN.",
+          "suggestion": "Update the ACL to permit the actual inside subnet."
+        }
+      ]
+    },
+    {
+      "case_id": "29",
+      "title": "Wireless Configuration Problem",
+      "missing_fields": [],
+      "findings": []
+    },
+    {
+      "case_id": "30",
+      "title": "Wireless ? Internal Server Problem",
+      "missing_fields": [],
+      "findings": []
+    }
+  ]
+}

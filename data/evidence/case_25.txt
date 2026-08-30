@@ -1,0 +1,63 @@
+[user_description]
+PC1 (192.168.10.10) should be permitted to reach the web server. The ACL has a permit rule for PC1 but a deny rule for the entire subnet appears BEFORE the permit, matching PC1 first and blocking it.
+
+[ping_results]
+PC1> ping 192.168.20.10
+Pinging 192.168.20.10 with 32 bytes of data:
+Request timed out.
+Request timed out.
+Request timed out.
+Ping statistics: Lost=4 (100% loss)
+
+[ipconfig]
+PC1 IP Configuration:
+  IPv4 Address      : 192.168.10.10
+  Subnet Mask       : 255.255.255.0
+  Default Gateway   : 192.168.10.1
+
+[show_ip_interface_brief]
+Router1# show ip interface brief
+Interface              IP-Address      OK? Method Status   Protocol
+GigabitEthernet0/0    192.168.10.1    YES manual up       up
+GigabitEthernet0/1    192.168.20.1    YES manual up       up
+
+[show_running_config]
+interface GigabitEthernet0/0
+ ip address 192.168.10.1 255.255.255.0
+ ip access-group MIXED_ACL in
+ no shutdown
+
+ip access-list extended MIXED_ACL
+ 10 deny ip 192.168.10.0 0.0.0.255 host 192.168.20.10
+ 20 permit ip host 192.168.10.10 host 192.168.20.10
+ 30 permit ip any any
+! Line 10 denies all of .10 subnet INCLUDING PC1 at .10.10
+! Line 20 permit for PC1 is never reached
+
+[show_vlan_brief]
+N/A
+
+[show_interfaces_trunk]
+N/A
+
+[show_ip_route]
+C    192.168.10.0/24 is directly connected, GigabitEthernet0/0
+C    192.168.20.0/24 is directly connected, GigabitEthernet0/1
+
+[show_access_lists]
+Router1# show access-lists
+Extended IP access list MIXED_ACL
+    10 deny ip 192.168.10.0 0.0.0.255 host 192.168.20.10 (8 matches)
+    20 permit ip host 192.168.10.10 host 192.168.20.10 (0 matches)
+    30 permit ip any any (0 matches)
+! Line 10 has 8 matches - PC1 is being denied here before reaching permit on line 20
+
+[show_ip_nat_translations]
+! No NAT
+
+[other_cli_output]
+! Fix: Move the permit for PC1 (line 20) BEFORE the subnet deny (line 10)
+! Correct order:
+!  10 permit ip host 192.168.10.10 host 192.168.20.10
+!  20 deny ip 192.168.10.0 0.0.0.255 host 192.168.20.10
+!  30 permit ip any any
