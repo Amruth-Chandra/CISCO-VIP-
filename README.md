@@ -118,7 +118,3 @@ data/
 No Docker. No server. No cloud hosting needed. Everything runs locally.
 
 ---
-
-## Team
-
-Built by a 2-person team. We designed all 30 cases from scratch, wrote the rule checker, set up the Groq API integration, manually reviewed 7 diagnoses, and built the full animated dashboard. This is entirely our own work.
